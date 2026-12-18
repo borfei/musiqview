@@ -11,7 +11,7 @@ robolectric = "4.17"
 media3-common = "1.11.1"
 media3-exoplayer = "1.11.1"
 media3-session = "1.11.1"
-plugin-android = "9.4.1"
+plugin-android = "9.5.3"
 
 [libraries]
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
