@@ -2,6 +2,7 @@ package io.github.borfei.musiqview.ui
 
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
 import androidx.media3.common.C
@@ -13,6 +14,9 @@ import io.github.borfei.musiqview.extensions.getName
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
 import androidx.core.net.toUri
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade
+import io.github.borfei.musiqview.extensions.toBitmap
 
 class MediaInfoAlertDialog : DialogFragment() {
     companion object {
@@ -36,6 +40,8 @@ class MediaInfoAlertDialog : DialogFragment() {
                 meta.trackNumber?.let { bundle.putString("trackNumber", it.toString()) }
                 meta.totalDiscCount?.let { bundle.putString("totalDiscCount", it.toString()) }
                 meta.totalTrackCount?.let { bundle.putString("totalTrackCount", it.toString()) }
+
+                meta.artworkData?.let { bundle.putByteArray("artworkData", it) }
             }
 
             bundle.putLong("duration", mediaController.duration)
@@ -47,9 +53,11 @@ class MediaInfoAlertDialog : DialogFragment() {
         }
     }
 
+    private lateinit var binding: AlertDialogMediaInfoBinding
+
     @SuppressLint("SetTextI18n")
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = AlertDialogMediaInfoBinding.inflate(layoutInflater)
+        binding = AlertDialogMediaInfoBinding.inflate(layoutInflater)
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.dialog_media_info_title)
             .setView(binding.root)
@@ -104,6 +112,14 @@ class MediaInfoAlertDialog : DialogFragment() {
             binding.mediaInfoFilename.text =
                 it.toUri().getName(requireContext())
                     ?: getString(R.string.filename_placeholder)
+        }
+
+        arguments?.getByteArray("artworkData")?.let {
+            Glide.with(this).clear(binding.mediaArtwork)
+            Glide.with(this)
+                .load(it.toBitmap())
+                .transition(withCrossFade())
+                .into(binding.mediaArtwork)
         }
 
         return dialog
